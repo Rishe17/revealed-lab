@@ -61,3 +61,17 @@ npm --prefix web run build
 - After each major milestone (A → E), summarize completed state and verified metrics, then prompt the user to run `/compact`.
 - If a multi-file edit fails `python scripts/verify.py` **twice in a row**, stop patching blindly, report the root cause, and trigger `/rewind` (or ask before rolling back).
 - Prefer thin edits and targeted reads; never dump full raw CSVs or large JSON blobs into context.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `Rishe17/revealed-lab` via `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` + `docs/adr/` at the repo root). See `docs/agents/domain.md`.

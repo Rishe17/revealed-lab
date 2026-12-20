@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Raw datasets, model weights & intermediate pipeline artifacts
+data/*
+!data/.gitkeep
+.cache/
+*.pt
+*.pth
+*.faiss
+*.npy
+*.parquet
+artifacts/
+
+# Node / Vite frontend
+web/node_modules/
+web/dist/
+web/dist-ssr/
+*.local
+npm-debug.log*
+
+# Local-only knowledge artifact
+PROJECT_DEEP_DIVE.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

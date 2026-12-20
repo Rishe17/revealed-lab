@@ -213,7 +213,7 @@ export default function BenchmarkSection({ models, lift, attribution }) {
             <p className="text-xs text-muted">
               {chartTab === "cal"
                 ? "Actual share of high-interest users inside each predicted bucket"
-                : "Measured across 24 real training rounds on unseen test users"}
+                : `Measured across ${combinedHistory.length} real training rounds on unseen test users`}
             </p>
           </div>
 

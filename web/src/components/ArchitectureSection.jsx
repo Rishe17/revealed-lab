@@ -50,11 +50,11 @@ function CopyBlock({ title, code }) {
   );
 }
 
-const STEPS = [
+const buildSteps = (nUsers) => [
   {
     icon: Database,
     title: "1. Clean real profiles",
-    detail: "We load 3,875 anonymous Lovoo users, strip out bot/system accounts, and remove social handles.",
+    detail: `We load ${nUsers ? nUsers.toLocaleString() : "the"} anonymous Lovoo users, strip out bot/system accounts, and remove social handles.`,
     cardBg: "bg-skysoft border-skyline/30",
     iconColor: "text-skydeep",
   },
@@ -82,6 +82,7 @@ const STEPS = [
 ];
 
 export default function ArchitectureSection({ metadata }) {
+  const steps = buildSteps(metadata?.n_users);
   return (
     <section id="architecture" className="scroll-mt-24 space-y-6">
       <div className="space-y-1.5">
@@ -99,7 +100,7 @@ export default function ArchitectureSection({ metadata }) {
       </div>
 
       <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map((step) => {
+        {steps.map((step) => {
           const Icon = step.icon;
           return (
             <div

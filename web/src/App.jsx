@@ -151,6 +151,10 @@ export default function App() {
             <AlertCircle className="h-6 w-6 text-peachdeep" />
             <p className="text-sm font-semibold text-ink">Couldn&apos;t load the data files</p>
             <p className="max-w-lg text-xs text-muted">{error}</p>
+            <p className="text-xs text-muted">Regenerate the JSON artifacts by running:</p>
+            <code className="rounded-xl border border-line bg-sand px-3 py-1.5 font-mono text-xs text-ink">
+              python pipeline/04_rag_engine.py
+            </code>
           </div>
         )}
 

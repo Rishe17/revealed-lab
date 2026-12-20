@@ -14,7 +14,7 @@
       "profile": {
         "age": 20,
         "city_region": "Other Region",
-        "bio": "Instagram: [redacted] \ud83d\udc4c\ud83d\udc4c",
+        "bio": "Instagram: [redacted]",
         "has_bio": true,
         "stated_intents": [
           "friends",
@@ -32,7 +32,7 @@
         {
           "candidate_id": "u_2376",
           "age": 22,
-          "bio": "Insta: [redacted]; danijelac92",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -138,7 +138,7 @@
         {
           "candidate_id": "u_0387",
           "age": 21,
-          "bio": "instagram: [redacted] \u270c\ud83c\udf3c",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -191,7 +191,7 @@
         {
           "candidate_id": "u_0292",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\udc4c",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -244,7 +244,7 @@
         {
           "candidate_id": "u_0488",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\udc4cSnapchat: [redacted] \ud83d\udc7b",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -607,7 +607,7 @@
         {
           "candidate_id": "u_2320",
           "age": 20,
-          "bio": "Snap: [redacted] \ud83d\udc9f",
+          "bio": "Snap: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -1506,7 +1506,7 @@
         {
           "candidate_id": "u_2259",
           "age": 19,
-          "bio": "Insta-> _25edaa",
+          "bio": "Insta: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -1562,7 +1562,7 @@
         {
           "candidate_id": "u_0157",
           "age": 20,
-          "bio": "\u26bd\ufe0f\u2764\ufe0f \u2014 \u26bd\ufe0f\u2764\ufe0f insta/itsardnaxela",
+          "bio": "\u26bd\ufe0f\u2764\ufe0f \u2014 \u26bd\ufe0f\u2764\ufe0f insta: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -1645,7 +1645,7 @@
         {
           "candidate_id": "u_0702",
           "age": 23,
-          "bio": "Insta. tambam1991",
+          "bio": "Insta: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -1727,7 +1727,7 @@
         {
           "candidate_id": "u_1243",
           "age": 20,
-          "bio": "Insta ; melanie.pinheiro",
+          "bio": "Insta: [redacted]",
           "stated_intents": [
             "date",
             "chat"
@@ -1803,7 +1803,7 @@
         {
           "candidate_id": "u_0567",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\ude48\ud83d\ude4b",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -1829,7 +1829,7 @@
         {
           "candidate_id": "u_0387",
           "age": 21,
-          "bio": "instagram: [redacted] \u270c\ud83c\udf3c",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -1881,7 +1881,7 @@
         {
           "candidate_id": "u_0261",
           "age": 19,
-          "bio": "anschreiben\u2661                     insta: [redacted] Regenbogenpony5:)",
+          "bio": "anschreiben\u2661                     instagramm Regenbogenpony5:)",
           "stated_intents": [
             "friends"
           ],
@@ -1933,7 +1933,7 @@
         {
           "candidate_id": "u_1356",
           "age": 19,
-          "bio": "Insta: [redacted] \u2014 Instagram: [redacted] \u270c\ufe0f",
+          "bio": "Insta: [redacted]\u2014 Instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -2867,7 +2867,7 @@
         {
           "candidate_id": "u_1906",
           "age": 19,
-          "bio": "#19 Br\u00e9silienne  Insta: [redacted] follow me",
+          "bio": "#19 Br\u00e9silienne  Insta: [redacted]",
           "stated_intents": [
             "chat"
           ],
@@ -3510,7 +3510,7 @@
         {
           "candidate_id": "u_1254",
           "age": 19,
-          "bio": "instagram: [redacted]  \ud83d\ude09\ud83d\udc4c",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "chat"
           ],
@@ -3536,7 +3536,7 @@
         {
           "candidate_id": "u_0567",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\ude48\ud83d\ude4b",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -3562,7 +3562,7 @@
         {
           "candidate_id": "u_0292",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\udc4c",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -3667,7 +3667,7 @@
         {
           "candidate_id": "u_2376",
           "age": 22,
-          "bio": "Insta: [redacted]; danijelac92",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -4649,7 +4649,7 @@
       "profile": {
         "age": 19,
         "city_region": "Other Region",
-        "bio": "Instagram: [redacted] \ud83d\udc4cSnapchat: [redacted] \ud83d\udc7b",
+        "bio": "Instagram: [redacted]",
         "has_bio": true,
         "stated_intents": [
           "friends",
@@ -4694,7 +4694,7 @@
         {
           "candidate_id": "u_0292",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\udc4c",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -4747,7 +4747,7 @@
         {
           "candidate_id": "u_0567",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\ude48\ud83d\ude4b",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -4773,7 +4773,7 @@
         {
           "candidate_id": "u_1254",
           "age": 19,
-          "bio": "instagram: [redacted]  \ud83d\ude09\ud83d\udc4c",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "chat"
           ],
@@ -4799,7 +4799,7 @@
         {
           "candidate_id": "u_0387",
           "age": 21,
-          "bio": "instagram: [redacted] \u270c\ud83c\udf3c",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -4825,7 +4825,7 @@
         {
           "candidate_id": "u_2376",
           "age": 22,
-          "bio": "Insta: [redacted]; danijelac92",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -4904,7 +4904,7 @@
         {
           "candidate_id": "u_1219",
           "age": 20,
-          "bio": "Instagram: [redacted] \ud83d\udc4c\ud83d\udc4c",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -6979,7 +6979,7 @@
         {
           "candidate_id": "u_0567",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\ude48\ud83d\ude4b",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -7031,7 +7031,7 @@
         {
           "candidate_id": "u_0387",
           "age": 21,
-          "bio": "instagram: [redacted] \u270c\ud83c\udf3c",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "friends"
           ],
@@ -7136,7 +7136,7 @@
         {
           "candidate_id": "u_0488",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\udc4cSnapchat: [redacted] \ud83d\udc7b",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -7163,7 +7163,7 @@
         {
           "candidate_id": "u_0292",
           "age": 19,
-          "bio": "Instagram: [redacted] \ud83d\udc4c",
+          "bio": "Instagram: [redacted]",
           "stated_intents": [
             "friends",
             "chat"
@@ -7217,7 +7217,7 @@
         {
           "candidate_id": "u_0261",
           "age": 19,
-          "bio": "anschreiben\u2661                     insta: [redacted] Regenbogenpony5:)",
+          "bio": "anschreiben\u2661                     instagramm Regenbogenpony5:)",
           "stated_intents": [
             "friends"
           ],
@@ -9245,7 +9245,7 @@
       "profile": {
         "age": 19,
         "city_region": "Z\u00fcrich",
-        "bio": "Insta: [redacted]          Facebook: [redacted] Freitag",
+        "bio": "Insta: [redacted]",
         "has_bio": true,
         "stated_intents": [
           "date",
@@ -9292,7 +9292,7 @@
         {
           "candidate_id": "u_2259",
           "age": 19,
-          "bio": "Insta-> _25edaa",
+          "bio": "Insta: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -9320,7 +9320,7 @@
         {
           "candidate_id": "u_0035",
           "age": 23,
-          "bio": "fb: [redacted] sanja                                     insta: [redacted]",
+          "bio": "fb: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -9376,7 +9376,7 @@
         {
           "candidate_id": "u_0272",
           "age": 22,
-          "bio": "Facebook: [redacted] eroglu",
+          "bio": "Facebook: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -9404,7 +9404,7 @@
         {
           "candidate_id": "u_0702",
           "age": 23,
-          "bio": "Insta. tambam1991",
+          "bio": "Insta: [redacted]",
           "stated_intents": [
             "date",
             "friends",
@@ -9516,7 +9516,7 @@
         {
           "candidate_id": "u_0586",
           "age": 21,
-          "bio": "instagram: [redacted]                              facebook: [redacted] J Alessia Cuarate",
+          "bio": "instagram: [redacted]",
           "stated_intents": [
             "date",
             "friends",

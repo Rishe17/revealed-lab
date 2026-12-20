@@ -9,16 +9,24 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-_HANDLE_RE = re.compile(
-    r"(?i)\b(instagram|insta|ig|snapchat|snap|kik|telegram|fb|facebook|twitter|whatsapp|wa)\s*[:=\-]?\s*@?[a-z0-9._-]{3,}"
+_URL_RE = re.compile(r"(?i)\b(?:https?://|www\.)\S+")
+_STRONG_HANDLE_RE = re.compile(
+    r"(?i)\b(instagram|insta|snapchat|snap|kik|telegram|facebook|fb|twitter|whatsapp|skype|viber|tinder)\b"
+    r"\s*(?:->|=>|[:=;/.\-])*\s*[^\n|•—!?]+"
 )
-_AT_HANDLE_RE = re.compile(r"@[a-zA-Z0-9._-]{3,}")
+_SHORT_HANDLE_RE = re.compile(
+    r"(?i)\b(ig|wa)\b\s*(?:->|=>|[:=;/\-])\s*[^\n|•—!?]+"
+)
+_AT_HANDLE_RE = re.compile(r"@[a-zA-Z0-9._-]{2,}")
 
 
 def _sanitize_bio(text: str) -> str:
-    """Redact social-media handles from exported public bio snippets."""
-    cleaned = _HANDLE_RE.sub(lambda m: f"{m.group(1)}: [redacted]", text)
+    """Redact URLs, social-media handles, and trailing multi-token names from public bios."""
+    cleaned = _URL_RE.sub("[redacted]", text)
+    cleaned = _STRONG_HANDLE_RE.sub(lambda m: f"{m.group(1)}: [redacted]", cleaned)
+    cleaned = _SHORT_HANDLE_RE.sub(lambda m: f"{m.group(1)}: [redacted]", cleaned)
     cleaned = _AT_HANDLE_RE.sub("[redacted]", cleaned)
+    cleaned = cleaned.strip()
     return (cleaned[:240] + "...") if len(cleaned) > 240 else (cleaned or "(No bio provided)")
 
 

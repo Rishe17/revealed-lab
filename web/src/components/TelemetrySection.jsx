@@ -54,6 +54,8 @@ export default function TelemetrySection({ telemetry, metadata }) {
 
   const posScatter = scatter.filter((d) => d.target === 1);
   const negScatter = scatter.filter((d) => d.target === 0);
+  const noneRow = byIntent.find((r) => r.intent === "none");
+  const chatRow = byIntent.find((r) => r.intent === "chat");
 
   return (
     <section id="telemetry" className="scroll-mt-24 space-y-6">
@@ -258,8 +260,14 @@ export default function TelemetrySection({ telemetry, metadata }) {
           </div>
 
           <div className="mt-4 rounded-2xl bg-buttersoft p-3.5 text-xs leading-relaxed text-butterdeep">
-            <strong>Fun surprise:</strong> people who left their goal blank actually averaged{" "}
-            <strong>5.1 likes per 100 visits</strong> — higher than people who picked &ldquo;just chatting&rdquo; (3.8).
+            {noneRow && chatRow ? (
+              <>
+                <strong>Fun surprise:</strong> people who left their goal blank actually averaged{" "}
+                <strong>{(Number(noneRow.avg_kisses_per_visit) * 100).toFixed(1)} likes per 100 visits</strong>{" "}
+                — higher than people who picked &ldquo;just chatting&rdquo; (
+                {(Number(chatRow.avg_kisses_per_visit) * 100).toFixed(1)}).{" "}
+              </>
+            ) : null}
             Overall, <strong>{fmtPct(metadata?.positive_rate)}</strong> of users fall in the high-interest group.
           </div>
         </div>

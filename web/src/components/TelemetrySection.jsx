@@ -14,12 +14,29 @@ import {
   ZAxis,
 } from "recharts";
 
+const INTENT_LABELS = {
+  date: "Looking to date",
+  friends: "Just friends",
+  chat: "Just chatting",
+  multi: "Picked several",
+  none: "Picked nothing",
+};
+
 const INTENT_COLORS = {
-  date: "#10b981",
-  friends: "#38bdf8",
-  chat: "#f59e0b",
-  multi: "#a78bfa",
-  none: "#64748b",
+  date: "#66b394",
+  friends: "#69a9cf",
+  chat: "#e59672",
+  multi: "#9e8ed1",
+  none: "#b9b0a5",
+};
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "#ffffff",
+  borderColor: "#e8dfd2",
+  borderRadius: "14px",
+  fontSize: "12px",
+  color: "#262320",
+  boxShadow: "0 8px 24px -10px rgba(38, 35, 32, 0.14)",
 };
 
 function fmtPct(v) {
@@ -28,7 +45,10 @@ function fmtPct(v) {
 
 export default function TelemetrySection({ telemetry, metadata }) {
   const [view, setView] = useState("intent");
-  const byIntent = telemetry?.by_stated_intent || [];
+  const byIntent = (telemetry?.by_stated_intent || []).map((row) => ({
+    ...row,
+    label: INTENT_LABELS[row.intent] || row.intent,
+  }));
   const bySentiment = telemetry?.sentiment_buckets || [];
   const scatter = telemetry?.scatter_sample || [];
 
@@ -39,33 +59,33 @@ export default function TelemetrySection({ telemetry, metadata }) {
     <section id="telemetry" className="scroll-mt-24 space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1.5">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-stated">
-            01 · Stated vs. Revealed Telemetry
-          </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
-            Where static bios diverge from real behavior
+          <span className="inline-block rounded-full bg-skysoft px-3 py-0.5 text-xs font-semibold text-skydeep">
+            Part 1 · What we found
+          </span>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
+            Profile labels don&apos;t tell the whole story
           </h2>
-          <p className="max-w-2xl text-sm text-slate-400">
-            Observed across {metadata?.n_users?.toLocaleString()} anonymized Lovoo v3 profiles. Compare
-            self-reported flirt intents and Hugging Face bio sentiment against actual in-app conversion
-            (<span className="font-mono text-slate-300">kisses_per_visit</span>) and high-intent rate.
+          <p className="max-w-2xl text-sm leading-relaxed text-muted">
+            We compared what people <em className="not-italic font-medium text-ink">said</em> they
+            wanted (and how upbeat their bio sounded) against what actually happened in the app:
+            how often visits turned into likes.
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-800 bg-ink-900 p-1 text-xs font-medium">
+        <div className="inline-flex rounded-full border border-line bg-sand/80 p-1 text-xs font-semibold">
           {[
-            { id: "intent", label: "By Stated Intent" },
-            { id: "sentiment", label: "By Bio Sentiment" },
-            { id: "scatter", label: "Sentiment vs Conversion" },
+            { id: "intent", label: "By goal" },
+            { id: "sentiment", label: "By bio mood" },
+            { id: "scatter", label: "All users" },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setView(tab.id)}
-              className={`rounded-lg px-3 py-1.5 transition ${
+              className={`rounded-full px-3.5 py-1.5 transition ${
                 view === tab.id
-                  ? "bg-slate-800 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-ink shadow-sm"
+                  : "text-muted hover:text-ink"
               }`}
             >
               {tab.label}
@@ -75,53 +95,44 @@ export default function TelemetrySection({ telemetry, metadata }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lab-card p-5 lg:col-span-2">
+        <div className="paper-card p-6 lg:col-span-2">
           {view === "intent" && (
             <>
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    High-Intent Rate &amp; Online Activity by Stated Flirt Intent
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Self-declared profile flags vs. observed behavioral target rate
-                  </p>
-                </div>
+              <div className="mb-4">
+                <h3 className="text-base font-semibold text-ink">
+                  Who actually gets strong interest vs. who is online
+                </h3>
+                <p className="text-xs text-muted">
+                  Grouped by the &ldquo;looking for&rdquo; checkbox people ticked on their profile
+                </p>
               </div>
-              <div className="h-[320px] w-full">
+              <div className="h-[310px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={byIntent} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
-                    <XAxis
-                      dataKey="intent"
-                      stroke="#94a3b8"
-                      fontSize={12}
-                      tickFormatter={(v) => String(v).toUpperCase()}
-                    />
+                  <BarChart data={byIntent} margin={{ top: 10, right: 12, left: -6, bottom: 8 }}>
+                    <CartesianGrid stroke="#ede6db" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="label" stroke="#7a7167" fontSize={11.5} />
                     <YAxis
-                      stroke="#94a3b8"
-                      fontSize={12}
+                      stroke="#7a7167"
+                      fontSize={11.5}
                       tickFormatter={(v) => `${Math.round(v * 100)}%`}
                     />
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#0c1320",
-                        borderColor: "#334155",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
-                      formatter={(val, name) => [
-                        name === "avg_kisses_per_visit" ? Number(val).toFixed(4) : fmtPct(val),
-                        name === "high_intent_rate"
-                          ? "High-Intent Rate"
-                          : name === "online_rate"
-                          ? "Online Rate"
-                          : name,
-                      ]}
+                      contentStyle={TOOLTIP_STYLE}
+                      formatter={(val, name) => [fmtPct(val), name]}
                     />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
-                    <Bar dataKey="high_intent_rate" name="High-Intent Rate" fill="#10b981" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="online_rate" name="Online Rate" fill="#38bdf8" radius={[6, 6, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                    <Bar
+                      dataKey="high_intent_rate"
+                      name="High-interest group"
+                      fill="#7bc3a5"
+                      radius={[8, 8, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="online_rate"
+                      name="Currently online"
+                      fill="#88bddc"
+                      radius={[8, 8, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -131,47 +142,39 @@ export default function TelemetrySection({ telemetry, metadata }) {
           {view === "sentiment" && (
             <>
               <div className="mb-4">
-                <h3 className="text-sm font-semibold text-white">
-                  Conversion Gap Across Hugging Face Bio Sentiment Buckets
+                <h3 className="text-base font-semibold text-ink">
+                  Does a happier bio get more interest? Barely.
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Polarity alone rarely separates high-intent behavioral outcomes cleanly
+                <p className="text-xs text-muted">
+                  Even people with no bio at all perform almost the same as people with negative bios
                 </p>
               </div>
-              <div className="h-[320px] w-full">
+              <div className="h-[310px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={bySentiment} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="bucket" stroke="#94a3b8" fontSize={12} />
+                  <BarChart data={bySentiment} margin={{ top: 10, right: 12, left: -6, bottom: 8 }}>
+                    <CartesianGrid stroke="#ede6db" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="bucket" stroke="#7a7167" fontSize={12} />
                     <YAxis
-                      stroke="#94a3b8"
-                      fontSize={12}
+                      stroke="#7a7167"
+                      fontSize={11.5}
                       tickFormatter={(v) => `${Math.round(v * 100)}%`}
                     />
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#0c1320",
-                        borderColor: "#334155",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
-                      formatter={(val, name) => [
-                        fmtPct(val),
-                        name === "high_intent_rate" ? "High-Intent Rate" : name,
-                      ]}
+                      contentStyle={TOOLTIP_STYLE}
+                      formatter={(val) => [fmtPct(val), "High-interest group"]}
                     />
-                    <Bar dataKey="high_intent_rate" name="High-Intent Rate" radius={[6, 6, 0, 0]}>
+                    <Bar dataKey="high_intent_rate" name="High-interest group" radius={[8, 8, 0, 0]}>
                       {bySentiment.map((entry) => (
                         <Cell
                           key={entry.bucket}
                           fill={
                             entry.bucket === "Positive"
-                              ? "#10b981"
+                              ? "#7bc3a5"
                               : entry.bucket === "Negative"
-                              ? "#f59e0b"
+                              ? "#eba687"
                               : entry.bucket === "Empty Bio"
-                              ? "#64748b"
-                              : "#38bdf8"
+                              ? "#c7bfb3"
+                              : "#88bddc"
                           }
                         />
                       ))}
@@ -185,46 +188,41 @@ export default function TelemetrySection({ telemetry, metadata }) {
           {view === "scatter" && (
             <>
               <div className="mb-4">
-                <h3 className="text-sm font-semibold text-white">
-                  Bio Sentiment Polarity vs. Kisses per Visit (Sampled Users)
+                <h3 className="text-base font-semibold text-ink">
+                  Bio mood vs. likes per profile visit
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Real behavioral conversion spans both positive and negative/empty bios
+                <p className="text-xs text-muted">
+                  Each dot is one real user (bigger dot = more recently active). Notice there&apos;s no clean line.
                 </p>
               </div>
-              <div className="h-[320px] w-full">
+              <div className="h-[310px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ScatterChart margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
+                  <ScatterChart margin={{ top: 10, right: 12, left: -6, bottom: 8 }}>
+                    <CartesianGrid stroke="#ede6db" strokeDasharray="4 4" />
                     <XAxis
                       type="number"
                       dataKey="sentiment"
-                      name="Sentiment"
+                      name="Bio mood"
                       domain={[-1, 1]}
-                      stroke="#94a3b8"
-                      fontSize={12}
+                      stroke="#7a7167"
+                      fontSize={11.5}
                     />
                     <YAxis
                       type="number"
                       dataKey="kisses_per_visit"
-                      name="Kisses/Visit"
-                      stroke="#94a3b8"
-                      fontSize={12}
+                      name="Likes / visit"
+                      stroke="#7a7167"
+                      fontSize={11.5}
                     />
                     <ZAxis type="number" dataKey="recency_score" range={[28, 120]} name="Recency" />
                     <Tooltip
-                      cursor={{ strokeDasharray: "3 3", stroke: "#475569" }}
-                      contentStyle={{
-                        backgroundColor: "#0c1320",
-                        borderColor: "#334155",
-                        borderRadius: "0.75rem",
-                        fontSize: "12px",
-                      }}
+                      cursor={{ strokeDasharray: "3 3", stroke: "#c9bfb0" }}
+                      contentStyle={TOOLTIP_STYLE}
                       formatter={(val, name) => [Number(val).toFixed(3), name]}
                     />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
-                    <Scatter name="Standard Tier (0)" data={negScatter} fill="#38bdf8" fillOpacity={0.55} />
-                    <Scatter name="High-Intent Tier (1)" data={posScatter} fill="#10b981" fillOpacity={0.8} />
+                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                    <Scatter name="Typical user" data={negScatter} fill="#88bddc" fillOpacity={0.6} />
+                    <Scatter name="High-interest user" data={posScatter} fill="#66b394" fillOpacity={0.85} />
                   </ScatterChart>
                 </ResponsiveContainer>
               </div>
@@ -232,41 +230,38 @@ export default function TelemetrySection({ telemetry, metadata }) {
           )}
         </div>
 
-        <div className="lab-card flex flex-col justify-between p-5">
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-white">Cohort Breakdown</h3>
+        <div className="paper-card flex flex-col justify-between p-6">
+          <div className="space-y-3.5">
+            <h3 className="text-base font-semibold text-ink">Quick breakdown</h3>
             <div className="space-y-2.5">
               {byIntent.map((row) => (
-                <div key={row.intent} className="lab-subcard flex items-center justify-between px-3.5 py-2.5">
+                <div key={row.intent} className="soft-tile flex items-center justify-between px-3.5 py-2.5">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: INTENT_COLORS[row.intent] || "#94a3b8" }}
+                      className="h-3 w-3 rounded-full"
+                      style={{ backgroundColor: INTENT_COLORS[row.intent] || "#b9b0a5" }}
                     />
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-200">
-                        {row.intent}
-                      </p>
-                      <p className="font-mono text-[11px] text-slate-500">
-                        n={row.count.toLocaleString()} · avg {Number(row.avg_kisses_per_visit).toFixed(3)} k/v
+                      <p className="text-xs font-semibold text-ink">{row.label}</p>
+                      <p className="text-[11px] text-muted">
+                        {row.count.toLocaleString()} people · {(Number(row.avg_kisses_per_visit) * 100).toFixed(1)} likes per 100 visits
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-mono text-xs font-semibold text-revealed">
-                      {fmtPct(row.high_intent_rate)}
-                    </p>
-                    <p className="text-[11px] text-slate-500">high-intent</p>
+                    <p className="text-xs font-bold text-mintdeep">{fmtPct(row.high_intent_rate)}</p>
+                    <p className="text-[10px] text-muted">strong</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-          <p className="mt-4 border-t border-slate-800/80 pt-3 text-[11px] leading-relaxed text-slate-500">
-            Positive class rate on the full dataset:{" "}
-            <span className="font-mono text-slate-300">{fmtPct(metadata?.positive_rate)}</span>.
-            Target definition: {metadata?.target_definition}
-          </p>
+
+          <div className="mt-4 rounded-2xl bg-buttersoft p-3.5 text-xs leading-relaxed text-butterdeep">
+            <strong>Fun surprise:</strong> people who left their goal blank actually averaged{" "}
+            <strong>5.1 likes per 100 visits</strong> — higher than people who picked &ldquo;just chatting&rdquo; (3.8).
+            Overall, <strong>{fmtPct(metadata?.positive_rate)}</strong> of users fall in the high-interest group.
+          </div>
         </div>
       </div>
     </section>

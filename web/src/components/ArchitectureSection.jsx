@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, Copy, Database, Layers, SearchCheck, ShieldAlert } from "lucide-react";
+import { Check, Copy, Database, HeartHandshake, MessageSquareText, Search } from "lucide-react";
 
 const INSTALL_CMD = `py -3.11 -m venv .venv
 .\\.venv\\Scripts\\Activate.ps1
@@ -8,16 +8,14 @@ pip install -e ".[dev]"`;
 const PIPELINE_CMD = `python pipeline/01_load_data.py
 python pipeline/02_nlp_embeddings.py
 python pipeline/03_train_dl.py
-python pipeline/04_rag_engine.py
-python scripts/verify.py`;
+python pipeline/04_rag_engine.py`;
 
 const PYTHON_SNIPPET = `import revealed
 from revealed.data import (
   load_and_prepare_lovoo,
 )
 from revealed.nlp import extract_nlp_artifacts
-from revealed.models import BehavioralFusionNet
-from revealed.rag import generate_rag_scenarios`;
+from revealed.models import BehavioralFusionNet`;
 
 function CopyBlock({ title, code }) {
   const [copied, setCopied] = useState(false);
@@ -33,53 +31,53 @@ function CopyBlock({ title, code }) {
   };
 
   return (
-    <div className="lab-subcard overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-800/80 px-3.5 py-2">
-        <span className="font-mono text-[11px] text-slate-400">{title}</span>
+    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-line bg-sand/60 px-4 py-2">
+        <span className="text-xs font-semibold text-ink">{title}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-slate-300 transition hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-ink ring-1 ring-line transition hover:bg-mintsoft hover:text-mintdeep"
         >
-          {copied ? <Check className="h-3 w-3 text-revealed" /> : <Copy className="h-3 w-3" />}
+          {copied ? <Check className="h-3 w-3 text-mintdeep" /> : <Copy className="h-3 w-3" />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-slate-200">
+      <pre className="overflow-x-auto p-4 font-mono text-[11.5px] leading-relaxed text-ink">
         <code>{code}</code>
       </pre>
     </div>
   );
 }
 
-const STAGES = [
+const STEPS = [
   {
     icon: Database,
-    title: "1. Lovoo v3 Data",
-    subtitle: "src/revealed/data.py",
-    detail: "Deduplicates real profiles, computes recency & conversion rates, and enforces stratified 80/20 splits with train-only scalers.",
-    color: "text-slate-200",
+    title: "1. Clean real profiles",
+    detail: "We load 3,875 anonymous Lovoo users, strip out bot/system accounts, and remove social handles.",
+    cardBg: "bg-skysoft border-skyline/30",
+    iconColor: "text-skydeep",
   },
   {
-    icon: Layers,
-    title: "2. Hugging Face NLP",
-    subtitle: "src/revealed/nlp.py",
-    detail: "L2-normalized all-MiniLM-L6-v2 bio embeddings (384d) + CPU-batched SST-2 sentiment polarity & expressiveness.",
-    color: "text-stated",
+    icon: MessageSquareText,
+    title: "2. Read the bios",
+    detail: "A Hugging Face language model turns each bio into numbers and checks its overall mood.",
+    cardBg: "bg-lavsoft border-lavline/30",
+    iconColor: "text-lavdeep",
   },
   {
-    icon: Layers,
-    title: "3. PyTorch Fusion",
-    subtitle: "src/revealed/models.py",
-    detail: "Dual-branch Text + Behavioral encoders fused with Multi-Head Cross-Attention, sigmoid residual gating, and gradient attribution.",
-    color: "text-revealed",
+    icon: HeartHandshake,
+    title: "3. Compare two models",
+    detail: "We train one PyTorch model on bios alone and a second that combines bios with real habits.",
+    cardBg: "bg-mintsoft border-mintline/30",
+    iconColor: "text-mintdeep",
   },
   {
-    icon: SearchCheck,
-    title: "4. FAISS RAG Ranker",
-    subtitle: "src/revealed/rag.py",
-    detail: "Exact cosine retrieval (IndexFlatIP) re-ranked by Model B with strictly signal-grounded explanations for 50 scenarios.",
-    color: "text-signal",
+    icon: Search,
+    title: "4. Search & re-rank",
+    detail: "FAISS grabs the 10 closest bios, then our habit-aware model puts the most active ones on top.",
+    cardBg: "bg-peachsoft border-peachline/30",
+    iconColor: "text-peachdeep",
   },
 ];
 
@@ -87,64 +85,55 @@ export default function ArchitectureSection({ metadata }) {
   return (
     <section id="architecture" className="scroll-mt-24 space-y-6">
       <div className="space-y-1.5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
-          04 · Architecture, Python Library &amp; Reproducibility
-        </p>
-        <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
-          Reproducible end-to-end research pipeline
+        <span className="inline-block rounded-full bg-lavsoft px-3 py-0.5 text-xs font-semibold text-lavdeep">
+          Part 4 · How it&apos;s built
+        </span>
+        <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
+          Every number comes from real code you can run
         </h2>
-        <p className="max-w-2xl text-sm text-slate-400">
-          Packaged as an importable Python library (<span className="font-mono text-slate-200">revealed</span>)
-          with thin CLI runners and zero fabricated metrics. Every chart on this page is driven by
-          real exported artifacts in <span className="font-mono text-slate-300">web/public/data/</span>.
+        <p className="max-w-2xl text-sm leading-relaxed text-muted">
+          No made-up charts or demo fakes. Everything is packaged as a small Python library (
+          <code className="rounded bg-sand px-1.5 py-0.5 font-mono text-xs text-ink">revealed</code>
+          ) that saves real JSON results straight into this site.
         </p>
       </div>
 
-      {/* Pipeline flow */}
-      <div className="grid gap-3 md:grid-cols-4">
-        {STAGES.map((stage, idx) => {
-          const Icon = stage.icon;
+      <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map((step) => {
+          const Icon = step.icon;
           return (
-            <div key={stage.title} className="relative flex items-stretch">
-              <div className="lab-card flex flex-1 flex-col gap-2.5 p-4">
-                <div className="flex items-center justify-between">
-                  <Icon className={`h-5 w-5 ${stage.color}`} />
-                  {idx < STAGES.length - 1 && (
-                    <ArrowRight className="hidden h-4 w-4 text-slate-600 md:block" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-white">{stage.title}</h3>
-                  <p className="font-mono text-[11px] text-slate-500">{stage.subtitle}</p>
-                </div>
-                <p className="text-xs leading-relaxed text-slate-400">{stage.detail}</p>
+            <div
+              key={step.title}
+              className={`rounded-3xl border p-5 ${step.cardBg}`}
+            >
+              <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/85 ${step.iconColor}`}>
+                <Icon className="h-5 w-5" />
               </div>
+              <h3 className="text-sm font-bold text-ink">{step.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink/75">{step.detail}</p>
             </div>
           );
         })}
       </div>
 
-      {/* Copyable commands */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <CopyBlock title="1 · Setup (Windows PowerShell)" code={INSTALL_CMD} />
-        <CopyBlock title="2 · Run Pipeline &amp; Verify" code={PIPELINE_CMD} />
-        <CopyBlock title="3 · Import as Python Library" code={PYTHON_SNIPPET} />
+        <CopyBlock title="1 · Set up (PowerShell)" code={INSTALL_CMD} />
+        <CopyBlock title="2 · Run the whole thing" code={PIPELINE_CMD} />
+        <CopyBlock title="3 · Use in Python" code={PYTHON_SNIPPET} />
       </div>
 
-      {/* Honesty / anti-leakage disclosure */}
-      <div className="lab-card flex flex-col gap-3 p-5 md:flex-row md:items-start">
-        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-signal" />
-        <div className="space-y-1 text-xs leading-relaxed text-slate-400">
-          <p className="font-semibold text-slate-200">
-            Methodological Note &amp; Anti-Leakage Disclosure
-          </p>
-          <p>{metadata?.leakage_note}</p>
-          <p className="text-slate-500">
-            Embedding model: <span className="font-mono text-slate-300">{metadata?.embedding_model}</span>{" "}
-            · Sentiment model: <span className="font-mono text-slate-300">{metadata?.sentiment_model}</span>{" "}
-            · Seed: <span className="font-mono text-slate-300">{metadata?.seed}</span>
-          </p>
-        </div>
+      <div className="rounded-3xl border border-lavline/30 bg-lavsoft/70 p-5 text-xs leading-relaxed text-lavdeep md:text-sm">
+        <strong className="font-semibold text-ink">A quick note on fairness &amp; privacy:</strong>{" "}
+        Raw user data never gets uploaded to GitHub, user IDs are randomized, and social handles are
+        scrubbed out. Also, because this snapshot was captured at one point in time, we always show
+        both the full model <em>and</em> the stricter test without likes-per-visit numbers so nothing
+        is overstated.
+        {metadata?.seed && (
+          <span className="mt-2 block text-[11px] text-lavdeep/80">
+            Reproducibility seed: {metadata.seed} · Bio model: {metadata.embedding_model} · Mood
+            model: {metadata.sentiment_model}
+          </span>
+        )}
       </div>
     </section>
   );

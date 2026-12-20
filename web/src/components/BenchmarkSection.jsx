@@ -14,16 +14,55 @@ import {
 } from "recharts";
 
 const BRANCH_COLORS = {
-  behavioral: "#10b981",
-  text: "#38bdf8",
-  static: "#f59e0b",
+  behavioral: "#7bc3a5",
+  text: "#88bddc",
+  static: "#eba687",
+};
+
+const FRIENDLY_NAMES = {
+  kisses_per_visit_log: "Past likes per visit",
+  isOnline: "Online right now",
+  isMobile: "Uses mobile app",
+  recency_score: "Recently active",
+  flirtInterests_date: 'Ticked "date"',
+  flirtInterests_chat: 'Ticked "chat"',
+  flirtInterests_friends: 'Ticked "friends"',
+  isVerified: "Verified profile",
+  isNew: "New account",
+  isHighlighted: "Featured profile",
+  isVip: "VIP account",
+  isFlirtstar: "Flirtstar badge",
+  connectedToFacebook: "Linked Facebook",
+  counts_fans_log: "Follower count",
+  counts_details: "Profile details filled",
+  counts_pictures: "Number of photos",
+  lang_count: "Languages listed",
+  engagement_velocity_log: "Recent like speed",
+  "HF Bio Embedding (384-d)": "Bio wording (AI)",
+  "HF Bio Embedding (384-d sum)": "Bio wording (AI)",
+  sentiment_score: "Bio mood",
+  sentiment_confidence: "Bio expressiveness",
+  bio_word_len: "Bio length",
+  bio_char_len: "Bio characters",
+  has_bio: "Has a bio",
+  intent_clarity: "How clear goal is",
+  age: "Age",
+};
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "#ffffff",
+  borderColor: "#e8dfd2",
+  borderRadius: "14px",
+  fontSize: "12px",
+  color: "#262320",
+  boxShadow: "0 8px 24px -10px rgba(38, 35, 32, 0.14)",
 };
 
 function fmtSigned(v, invertGood = false) {
   const n = Number(v || 0);
   const sign = n > 0 ? "+" : "";
   const good = invertGood ? n < 0 : n > 0;
-  return { text: `${sign}${n.toFixed(4)}`, good };
+  return { text: `${sign}${n.toFixed(3)}`, good };
 }
 
 export default function BenchmarkSection({ models, lift, attribution }) {
@@ -50,38 +89,39 @@ export default function BenchmarkSection({ models, lift, attribution }) {
       bin: pt.bin,
       static_pos: pt.frac_pos,
       fusion_pos: fpt.frac_pos,
-      ideal: pt.mean_pred,
     };
   });
 
-  const topAttrs = (attribution || []).slice(0, 12).map((a) => ({
+  const topAttrs = (attribution || []).slice(0, 10).map((a) => ({
     ...a,
-    shortName: a.feature
-      .replace("HF Bio Embedding (384-d)", "HF Bio Emb (384d)")
-      .replace("HF Bio Embedding (384-d sum)", "HF Bio Emb (384d)"),
+    friendly: FRIENDLY_NAMES[a.feature] || a.feature,
   }));
 
   const kpis = [
     {
-      label: "ROC-AUC (Test)",
+      label: "Overall accuracy score",
+      hint: "ROC-AUC (higher = better)",
       staticVal: staticM?.test?.roc_auc,
       fusionVal: fusionM?.test?.roc_auc,
       delta: fmtSigned(lift?.roc_auc_delta),
     },
     {
-      label: "PR-AUC (Test)",
+      label: "Spotting real interest",
+      hint: "PR-AUC (higher = better)",
       staticVal: staticM?.test?.pr_auc,
       fusionVal: fusionM?.test?.pr_auc,
       delta: fmtSigned(lift?.pr_auc_delta),
     },
     {
-      label: "F1 Score (Test)",
+      label: "Hits vs. misses balance",
+      hint: "F1 score (higher = better)",
       staticVal: staticM?.test?.f1,
       fusionVal: fusionM?.test?.f1,
       delta: fmtSigned(lift?.f1_delta),
     },
     {
-      label: "Brier Loss (↓ better)",
+      label: "Average guess error",
+      hint: "Brier score (lower = better)",
       staticVal: staticM?.test?.brier,
       fusionVal: fusionM?.test?.brier,
       delta: fmtSigned(lift?.brier_delta, true),
@@ -92,33 +132,34 @@ export default function BenchmarkSection({ models, lift, attribution }) {
     <section id="benchmark" className="scroll-mt-24 space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1.5">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-revealed">
-            02 · PyTorch Deep Learning Benchmark
-          </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-white md:text-3xl">
-            Static NLP MLP vs. Behavioral-Fusion Dual-Branch Net
+          <span className="inline-block rounded-full bg-mintsoft px-3 py-0.5 text-xs font-semibold text-mintdeep">
+            Part 2 · Which model wins
+          </span>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
+            Reading bios alone is basically a coin flip
           </h2>
-          <p className="max-w-2xl text-sm text-slate-400">
-            Both models train on the exact same stratified 80/20 split (seed 42) with AdamW and
-            train-only scalers. Model B fuses Hugging Face representations with real behavioral
-            telemetry via Multi-Head Cross-Attention and sigmoid residual gating.
+          <p className="max-w-2xl text-sm leading-relaxed text-muted">
+            We trained two neural networks on the exact same 80/20 split of users.{" "}
+            <strong className="font-semibold text-skydeep">Model A</strong> only reads the bio and
+            basic profile fields. <strong className="font-semibold text-mintdeep">Model B</strong>{" "}
+            adds real app habits.
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-800 bg-ink-900 p-1 text-xs font-medium">
+        <div className="inline-flex rounded-full border border-line bg-sand/80 p-1 text-xs font-semibold">
           {[
-            { id: "auc", label: "Val ROC-AUC" },
-            { id: "loss", label: "Val Loss" },
-            { id: "cal", label: "Calibration" },
+            { id: "auc", label: "Score" },
+            { id: "loss", label: "Mistakes" },
+            { id: "cal", label: "Honesty" },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setChartTab(tab.id)}
-              className={`rounded-lg px-3 py-1.5 transition ${
+              className={`rounded-full px-3.5 py-1.5 transition ${
                 chartTab === tab.id
-                  ? "bg-slate-800 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-ink shadow-sm"
+                  : "text-muted hover:text-ink"
               }`}
             >
               {tab.label}
@@ -127,114 +168,95 @@ export default function BenchmarkSection({ models, lift, attribution }) {
         </div>
       </div>
 
-      {/* KPI lift cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* KPI cards */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="lab-card p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">{kpi.label}</span>
+          <div key={kpi.label} className="paper-card space-y-2.5 p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold text-ink">{kpi.label}</p>
+                <p className="text-[11px] text-muted">{kpi.hint}</p>
+              </div>
               <span
-                className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                   kpi.delta.good
-                    ? "bg-emerald-500/15 text-emerald-300"
-                    : "bg-amber-500/15 text-amber-300"
+                    ? "bg-mintsoft text-mintdeep"
+                    : "bg-peachsoft text-peachdeep"
                 }`}
               >
                 {kpi.delta.text}
               </span>
             </div>
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-mono text-2xl font-bold text-white">
-                {Number(kpi.fusionVal || 0).toFixed(4)}
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-3xl font-semibold text-ink">
+                {Number(kpi.fusionVal || 0).toFixed(3)}
               </span>
-              <span className="font-mono text-xs text-slate-500">
-                vs {Number(kpi.staticVal || 0).toFixed(4)}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] text-slate-400">
-              <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-revealed" /> Fusion
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-stated" /> Static NLP
+              <span className="text-xs text-muted">
+                vs {Number(kpi.staticVal || 0).toFixed(3)}
               </span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Charts grid */}
+      {/* Charts */}
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="lab-card p-5 lg:col-span-3">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-white">
-                {chartTab === "auc"
-                  ? "Validation ROC-AUC Across Epochs"
-                  : chartTab === "loss"
-                  ? "Validation BCE Loss Across Epochs"
-                  : "Test Reliability / Calibration Bins"}
-              </h3>
-              <p className="text-xs text-slate-400">
-                {chartTab === "cal"
-                  ? "Observed positive fraction per predicted probability bin"
-                  : "Epoch-by-epoch telemetry from real PyTorch training runs"}
-              </p>
-            </div>
+        <div className="paper-card p-6 lg:col-span-3">
+          <div className="mb-4">
+            <h3 className="text-base font-semibold text-ink">
+              {chartTab === "auc"
+                ? "How fast each model got smarter"
+                : chartTab === "loss"
+                ? "How quickly mistakes dropped"
+                : "When a model says 80%, is it right 80% of the time?"}
+            </h3>
+            <p className="text-xs text-muted">
+              {chartTab === "cal"
+                ? "Actual share of high-interest users inside each predicted bucket"
+                : "Measured across 24 real training rounds on unseen test users"}
+            </p>
           </div>
 
-          <div className="h-[320px] w-full">
+          <div className="h-[310px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {chartTab === "cal" ? (
-                <BarChart data={calibrationData} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="bin" stroke="#94a3b8" fontSize={12} />
-                  <YAxis stroke="#94a3b8" fontSize={12} domain={[0, 1]} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0c1320",
-                      borderColor: "#334155",
-                      borderRadius: "0.75rem",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: "12px" }} />
-                  <Bar dataKey="static_pos" name="Static NLP Observed" fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="fusion_pos" name="Fusion Observed" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <BarChart data={calibrationData} margin={{ top: 10, right: 12, left: -6, bottom: 8 }}>
+                  <CartesianGrid stroke="#ede6db" strokeDasharray="4 4" vertical={false} />
+                  <XAxis dataKey="bin" stroke="#7a7167" fontSize={11.5} />
+                  <YAxis stroke="#7a7167" fontSize={11.5} domain={[0, 1]} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} />
+                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                  <Bar dataKey="static_pos" name="Bios only" fill="#88bddc" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="fusion_pos" name="Bios + habits" fill="#7bc3a5" radius={[8, 8, 0, 0]} />
                 </BarChart>
               ) : (
-                <LineChart data={combinedHistory} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="epoch" stroke="#94a3b8" fontSize={12} />
+                <LineChart data={combinedHistory} margin={{ top: 10, right: 12, left: -6, bottom: 8 }}>
+                  <CartesianGrid stroke="#ede6db" strokeDasharray="4 4" vertical={false} />
+                  <XAxis dataKey="epoch" stroke="#7a7167" fontSize={11.5} />
                   <YAxis
-                    stroke="#94a3b8"
-                    fontSize={12}
+                    stroke="#7a7167"
+                    fontSize={11.5}
                     domain={chartTab === "auc" ? [0.4, 1.0] : ["auto", "auto"]}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0c1320",
-                      borderColor: "#334155",
-                      borderRadius: "0.75rem",
-                      fontSize: "12px",
-                    }}
+                    contentStyle={TOOLTIP_STYLE}
                     formatter={(val) => Number(val).toFixed(4)}
                   />
-                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
                   <Line
                     type="monotone"
                     dataKey={chartTab === "auc" ? "static_auc" : "static_loss"}
-                    name="Model A — Static NLP MLP"
-                    stroke="#38bdf8"
-                    strokeWidth={2.5}
+                    name="Model A: Bios only"
+                    stroke="#69a9cf"
+                    strokeWidth={3}
                     dot={false}
                   />
                   <Line
                     type="monotone"
                     dataKey={chartTab === "auc" ? "fusion_auc" : "fusion_loss"}
-                    name="Model B — Behavioral Fusion"
-                    stroke="#10b981"
-                    strokeWidth={2.5}
+                    name="Model B: Bios + habits"
+                    stroke="#58ad8b"
+                    strokeWidth={3}
                     dot={false}
                   />
                 </LineChart>
@@ -243,48 +265,43 @@ export default function BenchmarkSection({ models, lift, attribution }) {
           </div>
         </div>
 
-        <div className="lab-card p-5 lg:col-span-2">
+        <div className="paper-card p-6 lg:col-span-2">
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-white">Gradient × Input Attribution</h3>
-            <p className="text-xs text-slate-400">
-              Normalized mean |x · ∂logit/∂x| on the held-out test split
+            <h3 className="text-base font-semibold text-ink">What mattered most</h3>
+            <p className="text-xs text-muted">
+              Green = habits · Blue = bio text · Peach = static profile info
             </p>
           </div>
-          <div className="h-[320px] w-full">
+          <div className="h-[310px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={topAttrs}
                 layout="vertical"
                 margin={{ top: 4, right: 14, left: 6, bottom: 4 }}
               >
-                <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" horizontal={false} />
+                <CartesianGrid stroke="#ede6db" strokeDasharray="4 4" horizontal={false} />
                 <XAxis
                   type="number"
-                  stroke="#94a3b8"
+                  stroke="#7a7167"
                   fontSize={11}
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
                 <YAxis
                   type="category"
-                  dataKey="shortName"
-                  width={126}
-                  stroke="#cbd5e1"
-                  fontSize={10.5}
+                  dataKey="friendly"
+                  width={122}
+                  stroke="#4d463f"
+                  fontSize={11}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#0c1320",
-                    borderColor: "#334155",
-                    borderRadius: "0.75rem",
-                    fontSize: "12px",
-                  }}
-                  formatter={(v) => `${(Number(v) * 100).toFixed(2)}%`}
+                  contentStyle={TOOLTIP_STYLE}
+                  formatter={(v) => [`${(Number(v) * 100).toFixed(1)}%`, "Influence"]}
                 />
-                <Bar dataKey="importance" name="Attribution" radius={[0, 4, 4, 0]}>
+                <Bar dataKey="importance" name="Influence" radius={[0, 8, 8, 0]}>
                   {topAttrs.map((entry) => (
                     <Cell
                       key={entry.feature}
-                      fill={BRANCH_COLORS[entry.branch] || "#94a3b8"}
+                      fill={BRANCH_COLORS[entry.branch] || "#b9b0a5"}
                     />
                   ))}
                 </Bar>
@@ -295,28 +312,15 @@ export default function BenchmarkSection({ models, lift, attribution }) {
       </div>
 
       {ablationM && (
-        <div className="lab-subcard flex flex-col gap-2 px-4 py-3 text-xs text-slate-300 md:flex-row md:items-center md:justify-between">
-          <div>
-            <span className="font-mono font-semibold text-signal">Anti-Leakage Ablation:</span>{" "}
-            <span>
-              {ablationM.name} (excludes target-adjacent ratio features) achieves ROC-AUC{" "}
-              <span className="font-mono font-semibold text-white">
-                {Number(ablationM.test?.roc_auc || 0).toFixed(4)}
-              </span>
-              , PR-AUC{" "}
-              <span className="font-mono font-semibold text-white">
-                {Number(ablationM.test?.pr_auc || 0).toFixed(4)}
-              </span>
-              , F1{" "}
-              <span className="font-mono font-semibold text-white">
-                {Number(ablationM.test?.f1 || 0).toFixed(4)}
-              </span>
-              .
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-slate-500">
-            Static NLP baseline: {Number(staticM?.test?.roc_auc || 0).toFixed(4)}
-          </span>
+        <div className="rounded-2xl border border-butter/90 bg-buttersoft px-5 py-4 text-xs leading-relaxed text-butterdeep md:text-sm">
+          <strong className="font-semibold text-ink">Fairness check (no cheating):</strong>{" "}
+          Model B&apos;s huge <span className="font-semibold">{Number(fusionM?.test?.roc_auc).toFixed(3)}</span> score
+          uses past likes-per-visit, which is naturally close to the target we&apos;re predicting.
+          When we <em className="not-italic font-semibold">remove</em> all likes/visit numbers and only
+          keep simple habits like being online, verified, and recently active, it{" "}
+          <strong>still beats reading bios alone</strong> (
+          <span className="font-semibold">{Number(ablationM.test?.roc_auc).toFixed(3)}</span> vs.{" "}
+          <span className="font-semibold">{Number(staticM?.test?.roc_auc).toFixed(3)}</span>).
         </div>
       )}
     </section>

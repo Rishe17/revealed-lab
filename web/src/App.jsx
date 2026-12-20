@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, ExternalLink, Github, Loader2 } from "lucide-react";
+import { AlertCircle, ExternalLink, Github, Heart, Loader2 } from "lucide-react";
 import TelemetrySection from "./components/TelemetrySection.jsx";
 import BenchmarkSection from "./components/BenchmarkSection.jsx";
 import RagLabSection from "./components/RagLabSection.jsx";
@@ -22,7 +22,7 @@ export default function App() {
         ]);
         if (!mRes.ok || !sRes.ok) {
           throw new Error(
-            `Failed to load pipeline artifacts (metrics: ${mRes.status}, scenarios: ${sRes.status}).`
+            `Could not load the experiment data (metrics: ${mRes.status}, scenarios: ${sRes.status}).`
           );
         }
         const [mJson, sJson] = await Promise.all([mRes.json(), sRes.json()]);
@@ -45,91 +45,94 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      {/* Top navigation */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-ink-950/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
-          <a href="#top" className="flex items-center gap-2.5 text-sm font-semibold text-white">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-stated/30 to-revealed/30 ring-1 ring-revealed/40">
-              <Activity className="h-4 w-4 text-revealed" />
+      {/* Top nav */}
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+          <a href="#top" className="flex items-center gap-2 text-base font-semibold text-ink">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-mintsoft text-mintdeep ring-1 ring-mintline/30">
+              <Heart className="h-4 w-4 fill-mintline/40" />
             </span>
-            <span>revealed<span className="text-slate-500">.lab</span></span>
+            <span className="font-serif tracking-tight">revealed</span>
           </a>
 
-          <nav className="hidden items-center gap-6 text-xs font-medium text-slate-400 md:flex">
-            <a href="#telemetry" className="transition hover:text-white">Telemetry</a>
-            <a href="#benchmark" className="transition hover:text-white">PyTorch Benchmark</a>
-            <a href="#rag-lab" className="transition hover:text-white">RAG Re-Ranker</a>
-            <a href="#architecture" className="transition hover:text-white">Architecture</a>
+          <nav className="hidden items-center gap-6 text-sm font-medium text-muted md:flex">
+            <a href="#telemetry" className="transition hover:text-ink">What We Found</a>
+            <a href="#benchmark" className="transition hover:text-ink">Which Model Wins</a>
+            <a href="#rag-lab" className="transition hover:text-ink">Try the Matchmaker</a>
+            <a href="#architecture" className="transition hover:text-ink">How It&apos;s Built</a>
           </nav>
 
           <a
-            href="https://github.com/rishe17/revealed-lab"
+            href="https://github.com/Rishe17/revealed-lab"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-ink-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink shadow-sm transition hover:bg-sand"
           >
             <Github className="h-3.5 w-3.5" />
-            Source
-            <ExternalLink className="h-3 w-3 text-slate-500" />
+            Code
+            <ExternalLink className="h-3 w-3 text-muted" />
           </a>
         </div>
       </header>
 
-      <main id="top" className="mx-auto max-w-7xl space-y-20 px-5 py-12 md:py-16">
+      <main id="top" className="mx-auto max-w-6xl space-y-20 px-5 py-12 md:py-16">
         {/* Hero */}
         <section className="space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-revealed/30 bg-revealed/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-revealed">
-            Independent AI Research Lab · Lovoo v3 · Hugging Face · PyTorch · FAISS
+          <div className="inline-flex items-center gap-2 rounded-full border border-lavline/40 bg-lavsoft px-3.5 py-1 text-xs font-semibold text-lavdeep">
+            A small experiment on real dating-app data
           </div>
-          <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-white md:text-5xl lg:text-6xl">
-            Revealed preferences outperform{" "}
-            <span className="bg-gradient-to-r from-stated to-revealed bg-clip-text text-transparent">
-              static bios
-            </span>{" "}
-            in matchmaking.
+
+          <h1 className="max-w-3xl font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-ink md:text-6xl">
+            What people <span className="underline decoration-mintline/70 decoration-[5px] underline-offset-4">do</span>{" "}
+            beats what they write in their{" "}
+            <span className="underline decoration-skyline/70 decoration-[5px] underline-offset-4">bio</span>.
           </h1>
-          <p className="max-w-2xl text-base leading-relaxed text-slate-400">
-            An interactive, reproducible benchmark comparing self-reported profile text against
-            real-world behavioral telemetry using Hugging Face sentence embeddings, a Dual-Branch
-            PyTorch Cross-Attention Fusion network, and FAISS RAG re-ranking.
+
+          <p className="max-w-2xl text-base leading-relaxed text-muted md:text-lg">
+            Dating apps love matching people by profile text. We tested that idea on{" "}
+            <strong className="font-semibold text-ink">
+              {metrics ? metrics.metadata.n_users.toLocaleString() : "thousands of"} real,
+              anonymous profiles
+            </strong>{" "}
+            to see what predicts actual interest better: cute bios, or how people really behave.
           </p>
 
           {metrics && (
-            <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="lab-card p-4">
-                <p className="font-mono text-[11px] uppercase text-slate-500">Real Profiles</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-white">
+            <div className="grid gap-3.5 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-line bg-white p-4 shadow-paper">
+                <p className="text-xs font-medium text-muted">Real profiles studied</p>
+                <p className="mt-1 font-serif text-3xl font-semibold text-ink">
                   {metrics.metadata.n_users.toLocaleString()}
                 </p>
-                <p className="text-xs text-slate-400">Anonymized Lovoo v3 cohort</p>
+                <p className="mt-0.5 text-xs text-muted">Anonymous Lovoo users</p>
               </div>
-              <div className="lab-card p-4">
-                <p className="font-mono text-[11px] uppercase text-slate-500">ROC-AUC Lift</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-revealed">
-                  {metrics.lift.roc_auc_delta >= 0 ? "+" : ""}
-                  {metrics.lift.roc_auc_delta.toFixed(4)}
+
+              <div className="rounded-2xl border border-mintline/35 bg-mintsoft p-4">
+                <p className="text-xs font-medium text-mintdeep">Prediction jump</p>
+                <p className="mt-1 font-serif text-3xl font-semibold text-mintdeep">
+                  {metrics.models.static_nlp.test.roc_auc.toFixed(2)} →{" "}
+                  {metrics.models.behavioral_fusion.test.roc_auc.toFixed(2)}
                 </p>
-                <p className="text-xs text-slate-400">
-                  {metrics.models.static_nlp.test.roc_auc.toFixed(3)} →{" "}
-                  {metrics.models.behavioral_fusion.test.roc_auc.toFixed(3)}
-                </p>
+                <p className="mt-0.5 text-xs text-mintdeep/80">Bios only vs. with habits</p>
               </div>
-              <div className="lab-card p-4">
-                <p className="font-mono text-[11px] uppercase text-slate-500">RAG Scenarios</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-stated">
+
+              <div className="rounded-2xl border border-skyline/35 bg-skysoft p-4">
+                <p className="text-xs font-medium text-skydeep">Match tests to try</p>
+                <p className="mt-1 font-serif text-3xl font-semibold text-skydeep">
                   {metrics.rag_summary.n_scenarios}
                 </p>
-                <p className="text-xs text-slate-400">
-                  Avg rank shift {metrics.rag_summary.avg_rank_shift.toFixed(2)} places
+                <p className="mt-0.5 text-xs text-skydeep/80">
+                  Avg shift: {metrics.rag_summary.avg_rank_shift.toFixed(1)} spots
                 </p>
               </div>
-              <div className="lab-card p-4">
-                <p className="font-mono text-[11px] uppercase text-slate-500">NDCG@5 (RAG)</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-signal">
-                  {metrics.rag_summary.ndcg_at_5_fusion.toFixed(3)}
+
+              <div className="rounded-2xl border border-peachline/35 bg-peachsoft p-4">
+                <p className="text-xs font-medium text-peachdeep">Top-5 match quality</p>
+                <p className="mt-1 font-serif text-3xl font-semibold text-peachdeep">
+                  {Math.round(metrics.rag_summary.ndcg_at_5_fusion * 100)}%
                 </p>
-                <p className="text-xs text-slate-400">
-                  vs {metrics.rag_summary.ndcg_at_5_nlp.toFixed(3)} pure NLP
+                <p className="mt-0.5 text-xs text-peachdeep/80">
+                  Up from {Math.round(metrics.rag_summary.ndcg_at_5_nlp * 100)}% with bios
                 </p>
               </div>
             </div>
@@ -137,20 +140,17 @@ export default function App() {
         </section>
 
         {loading && (
-          <div className="lab-card flex flex-col items-center justify-center gap-3 py-20 text-slate-400">
-            <Loader2 className="h-6 w-6 animate-spin text-revealed" />
-            <p className="text-sm">Loading real Hugging Face, PyTorch, and FAISS artifacts…</p>
+          <div className="paper-card flex flex-col items-center justify-center gap-3 py-20 text-muted">
+            <Loader2 className="h-6 w-6 animate-spin text-mintline" />
+            <p className="text-sm">Loading the real numbers…</p>
           </div>
         )}
 
         {!loading && error && (
-          <div className="lab-card flex flex-col items-center justify-center gap-3 border-amber-500/30 py-14 text-center">
-            <AlertTriangle className="h-6 w-6 text-signal" />
-            <p className="text-sm font-semibold text-white">Pipeline artifacts unavailable</p>
-            <p className="max-w-lg text-xs text-slate-400">{error}</p>
-            <code className="rounded-lg bg-ink-950 px-3 py-1.5 font-mono text-xs text-slate-300">
-              python pipeline/04_rag_engine.py
-            </code>
+          <div className="paper-card flex flex-col items-center justify-center gap-3 border-peachline/50 py-14 text-center">
+            <AlertCircle className="h-6 w-6 text-peachdeep" />
+            <p className="text-sm font-semibold text-ink">Couldn&apos;t load the data files</p>
+            <p className="max-w-lg text-xs text-muted">{error}</p>
           </div>
         )}
 
@@ -168,10 +168,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-        <div className="mx-auto max-w-7xl px-5">
-          Revealed Lab · Independent research exploration using anonymized Lovoo v3 data ·
-          Built with Hugging Face, PyTorch, FAISS, React &amp; Vite.
+      <footer className="border-t border-line bg-sand/50 py-8 text-center text-xs text-muted">
+        <div className="mx-auto max-w-6xl px-5">
+          Revealed Lab · A personal data experiment on anonymous Lovoo profiles · Built with Python,
+          PyTorch, Hugging Face, FAISS, and React.
         </div>
       </footer>
     </div>

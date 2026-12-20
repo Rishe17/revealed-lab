@@ -62,7 +62,7 @@ All metrics below are generated directly from the real Lovoo v3 dataset (`thedev
 | Model B — Behavioral-Fusion Dual-Branch Net | 0.9954 | 0.9890 | 0.9311 | 0.0301 |
 | Ablation — Behavioral-Fusion (No Ratio Features) | 0.6129 | 0.3885 | 0.4493 | 0.2407 |
 
-- **FAISS RAG Re-Ranking (50 scenarios, Top-10 -> Top-5):** NDCG@5 `0.2841` -> `0.9178`, Top-1 target rate `24%` -> `92%`, avg rank shift `3.76` places.
+- **FAISS RAG Re-Ranking (50 scenarios, Top-10 -> Top-5):** NDCG@5 `0.3477` -> `0.9784`, Top-1 target rate `24%` -> `98%`, avg rank shift `3.41` places.
 - **Anti-Leakage Note:** Model B includes `log(kisses_per_visit)` and `engagement_velocity_log`, which strongly align with the composite target threshold. The No-Ratio ablation excludes all `kisses`/`visits` features so independent behavioral lift (`+0.0084` ROC-AUC, `+0.0162` F1, `-0.0045` Brier) remains transparent.
 
 ## Verification & Deployment

@@ -12,10 +12,12 @@ python pipeline/04_rag_engine.py
 python scripts/verify.py`;
 
 const PYTHON_SNIPPET = `import revealed
-from revealed.data import load_and_prepare_lovoo
+from revealed.data import (
+  load_and_prepare_lovoo,
+)
 from revealed.nlp import extract_nlp_artifacts
 from revealed.models import BehavioralFusionNet
-from revealed.rag import build_faiss_index, generate_rag_scenarios`;
+from revealed.rag import generate_rag_scenarios`;
 
 function CopyBlock({ title, code }) {
   const [copied, setCopied] = useState(false);

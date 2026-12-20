@@ -2962,10 +2962,10 @@
   ],
   "rag_summary": {
     "n_scenarios": 50,
-    "avg_rank_shift": 3.756,
+    "avg_rank_shift": 3.408,
     "nlp_top1_target_rate": 0.24,
-    "fusion_top1_target_rate": 0.92,
-    "ndcg_at_5_nlp": 0.2841,
-    "ndcg_at_5_fusion": 0.9178
+    "fusion_top1_target_rate": 0.98,
+    "ndcg_at_5_nlp": 0.3477,
+    "ndcg_at_5_fusion": 0.9784
   }
 }

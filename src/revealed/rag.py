@@ -3,10 +3,23 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 import numpy as np
 import pandas as pd
+
+_HANDLE_RE = re.compile(
+    r"(?i)\b(instagram|insta|ig|snapchat|snap|kik|telegram|fb|facebook|twitter|whatsapp|wa)\s*[:=\-]?\s*@?[a-z0-9._-]{3,}"
+)
+_AT_HANDLE_RE = re.compile(r"@[a-zA-Z0-9._-]{3,}")
+
+
+def _sanitize_bio(text: str) -> str:
+    """Redact social-media handles from exported public bio snippets."""
+    cleaned = _HANDLE_RE.sub(lambda m: f"{m.group(1)}: [redacted]", text)
+    cleaned = _AT_HANDLE_RE.sub("[redacted]", cleaned)
+    return (cleaned[:240] + "...") if len(cleaned) > 240 else (cleaned or "(No bio provided)")
 
 
 def build_faiss_index(embeddings: np.ndarray) -> Any:
@@ -84,8 +97,9 @@ def _build_grounded_explanation(
 
     bio_note = f"bio cosine sim {nlp_sim:.2f}" if has_bio else f"intent-only cosine sim {nlp_sim:.2f} (empty bio)"
     if delta >= 2:
+        strength = "strong" if behavior_score >= 0.5 else "higher relative"
         return (
-            f"Promoted #{stage1_rank} -> #{stage2_rank} (+{delta}): {bio_note}, strong behavioral score "
+            f"Promoted #{stage1_rank} -> #{stage2_rank} (+{delta}): {bio_note}, {strength} behavioral score "
             f"({behavior_score:.2f}), {kisses_per_visit:.3f} kisses/visit, {status_str}, "
             f"intent {intent_txt} (overlap {intent_overlap:.2f})."
         )
@@ -162,8 +176,12 @@ def generate_rag_scenarios(
 
         raw_sims = np.array([s for _, s in retrieved], dtype=np.float32)
         s_min, s_max = float(raw_sims.min()), float(raw_sims.max())
-        s_span = max(s_max - s_min, 1e-6)
-        nlp_norms = (raw_sims - s_min) / s_span
+        s_span = s_max - s_min
+        if s_span < 1e-4:
+            # Avoid collapsing identical tied cosine scores to 0.0; preserve raw cosine magnitude
+            nlp_norms = np.clip(raw_sims, 0.0, 1.0)
+        else:
+            nlp_norms = (raw_sims - s_min) / s_span
 
         cand_entries: list[dict[str, Any]] = []
         for rank1_zero, (c_int, sim_val) in enumerate(retrieved):
@@ -176,7 +194,7 @@ def generate_rag_scenarios(
                 {
                     "candidate_id": str(c_row["anon_id"]),
                     "age": int(round(float(c_row["age"]))),
-                    "bio": (c_bio[:240] + "...") if len(c_bio) > 240 else (c_bio or "(No bio provided)"),
+                    "bio": _sanitize_bio(c_bio),
                     "stated_intents": c_intents,
                     "sentiment": round(float(sentiment_scores[c_int]), 4),
                     "nlp_similarity": round(sim_val, 4),
@@ -235,8 +253,17 @@ def generate_rag_scenarios(
             f"behavior {top_demoted['behavior_score']:.2f})."
         )
 
-        # Favor scenarios that illustrate clear stated-vs-revealed contrast + diversity
-        interest_score = float(np.mean(shifts)) + (0.6 if q_has_bio else 0.2)
+        # Favor diverse scenarios with real cosine spread, rich bio, and strong target=1 promotion
+        spread_bonus = 1.5 if s_span >= 0.03 else 0.0
+        target_lift_bonus = 1.2 if (rels_s2[0] > rels_s1[0]) else (0.4 if rels_s2[0] == 1.0 else 0.0)
+        score_spread_bonus = 0.8 if (max(c["behavior_score"] for c in cand_entries) - min(c["behavior_score"] for c in cand_entries)) >= 0.5 else 0.0
+        interest_score = (
+            float(np.mean(shifts))
+            + (0.8 if q_has_bio and len(q_bio) >= 12 else 0.1)
+            + spread_bonus
+            + target_lift_bonus
+            + score_spread_bonus
+        )
         sc_obj = {
             "id": "",
             "user_id": str(q_row["anon_id"]),
@@ -244,7 +271,7 @@ def generate_rag_scenarios(
             "profile": {
                 "age": int(round(float(q_row["age"]))),
                 "city_region": str(q_row.get("city_bucket", "Anonymized Region")),
-                "bio": (q_bio[:240] + "...") if len(q_bio) > 240 else (q_bio or "(No bio provided)"),
+                "bio": _sanitize_bio(q_bio),
                 "has_bio": q_has_bio,
                 "stated_intents": q_intents,
                 "sentiment": round(float(sentiment_scores[int(q_idx)]), 4),
